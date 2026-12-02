@@ -1,0 +1,30 @@
+{
+  "modes": [
+    {
+      "leaves": [
+        "assets/nas-snapshot/docker-compose.yml",
+        "assets/nas-snapshot/update.sh",
+        "assets/nas-snapshot/vpn-check.sh",
+        "manual-testing-playbook/operations/send-the-to-do-list.md",
+        "manual-testing-playbook/operations/stack-down-after-restart.md",
+        "manual-testing-playbook/operations/status-with-ssh-closed.md",
+        "manual-testing-playbook/safety/firewall-request.md",
+        "manual-testing-playbook/safety/swap-vpn-key.md",
+        "manual-testing-playbook/updates/check-for-new-version.md",
+        "manual-testing-playbook/updates/install-update.md",
+        "references/access.md",
+        "references/automation.md",
+        "references/backups-and-restore.md",
+        "references/history-and-open-items.md",
+        "references/holyarrs-settings.md",
+        "references/system-map.md",
+        "references/troubleshooting.md",
+        "references/updates.md",
+        "references/vpn-and-privacy.md"
+      ],
+      "packet": ".",
+      "workflowMode": "sk-holyarrs-nas"
+    }
+  ],
+  "resourceContractVersion": 1
+}
