@@ -1,6 +1,6 @@
 <div align="center">
 
-# HolyArrs NAS - Home Media Server Operator
+# HolyArrs - Home Streaming Server Operator - Agent Skill
 
 [![GitHub Stars](https://img.shields.io/github/stars/MichelKerkmeester/holy-streaming-agent-cli-skill?style=for-the-badge&logo=github&color=fce566&labelColor=222222)](https://github.com/MichelKerkmeester/holy-streaming-agent-cli-skill/stargazers)
 [![License](https://img.shields.io/github/license/MichelKerkmeester/holy-streaming-agent-cli-skill?style=for-the-badge&color=7bd88f&labelColor=222222)](LICENSE)
