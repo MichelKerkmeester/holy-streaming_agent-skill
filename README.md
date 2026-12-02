@@ -1,3 +1,5 @@
+<div align="center">
+
 # HolyArrs NAS - Home Media Server Operator
 
 [![GitHub Stars](https://img.shields.io/github/stars/MichelKerkmeester/holy-streaming-agent-cli-skill?style=for-the-badge&logo=github&color=fce566&labelColor=222222)](https://github.com/MichelKerkmeester/holy-streaming-agent-cli-skill/stargazers)
@@ -6,11 +8,13 @@
 
 <a href="https://www.buymeacoffee.com/michelkerkmeester"><img src="https://raw.githubusercontent.com/MichelKerkmeester/skilled-agent-harness_spec-driven-loops/main/.github/buy-me-a-coffee.png" alt="Buy me a coffee" width="184" /></a>
 
+**[What you get](#2--what-you-get)** · **[Quick start](#3--quick-start)** · **[Make it yours](#5--make-it-yours)** · **[FAQ](#9--faq)**
+
+</div>
+
 &nbsp;
 
 ## 1. 📝 OVERVIEW
-
-**[What you get](#2--what-you-get)** · **[Quick start](#3--quick-start)** · **[Make it yours](#5--make-it-yours)** · **[FAQ](#9--faq)**
 
 A NAS administrator in a folder: any new AI session opened here can check, update and repair your home media server without rediscovering how it was built.
 
