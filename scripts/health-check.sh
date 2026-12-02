@@ -5,15 +5,27 @@
 # Read-only check of the DS224+ media stack, run from the Mac on the home network.
 # The LAN checks need nothing; the NAS-side checks need the "nas" SSH control socket
 # to be open (the operator types `ssh -fN nas` once, then it lasts 4 hours).
-# Prints one line per check and exits 1 if any check failed.
+# Prints one line per check.
+#
+# Exit Codes:
+#   0 - every check passed, or the NAS-side checks were skipped
+#   1 - at least one check failed
 
 set -euo pipefail
+
+# ───────────────────────────────────────────────────────────────
+# 1. CONFIGURATION
+# ───────────────────────────────────────────────────────────────
 
 readonly NAS_IP="192.168.50.136"
 readonly HA_URL="http://192.168.50.88:8123"
 readonly TRACE_URL="https://www.cloudflare.com/cdn-cgi/trace"
 
 failures=0
+
+# ───────────────────────────────────────────────────────────────
+# 2. HELPERS
+# ───────────────────────────────────────────────────────────────
 
 report() {
   local status="$1" name="$2" detail="$3"
@@ -35,26 +47,34 @@ check_http() {
   fi
 }
 
-# LAN checks: no login needed.
+# ───────────────────────────────────────────────────────────────
+# 3. LAN CHECKS
+# ───────────────────────────────────────────────────────────────
+
+# No login needed.
 check_http "dsm" "http://$NAS_IP:5000/" "200|301|302"
 check_http "plex" "http://$NAS_IP:32400/identity" "200"
 check_http "holyarrs" "http://$NAS_IP:6262/" "200|303"
 check_http "qbittorrent" "http://$NAS_IP:8080/" "200"
 check_http "homeassistant" "$HA_URL/" "200|302"
 
-# NAS-side checks: only through an already open SSH control socket, never a password prompt.
+# ───────────────────────────────────────────────────────────────
+# 4. NAS-SIDE CHECKS
+# ───────────────────────────────────────────────────────────────
+
+# Only through an already open SSH control socket, never a password prompt.
 if ! ssh -o BatchMode=yes -o ConnectTimeout=5 nas true 2>/dev/null; then
   report "skip" "nas-side" "SSH needs the operator's password: ask them to run 'ssh -fN nas'"
   exit $(( failures > 0 ? 1 : 0 ))
 fi
 
 remote="$(ssh nas 'D=/usr/local/bin/docker
-for c in gluetun qbittorrent holyarrs; do echo "container $c $(sudo -n $D inspect -f "{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}" $c 2>/dev/null || echo missing)"; done
+for c in gluetun qbittorrent holyarrs; do echo "container $c $(sudo -n "$D" inspect -f "{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}" "$c" 2>/dev/null || echo missing)"; done
 echo "home_ip $(curl -s -m 15 '"$TRACE_URL"' | sed -n "s/^ip=//p")"
-echo "vpn_ip $(sudo -n $D exec qbittorrent curl -s -m 15 '"$TRACE_URL"' 2>/dev/null | sed -n "s/^ip=//p")"
-echo "fwd_port $(sudo -n $D exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null)"
-sudo -n $D exec qbittorrent curl -s -m 10 http://localhost:8080/api/v2/transfer/info 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"qb_status\", d[\"connection_status\"], d[\"dht_nodes\"])" 2>/dev/null || echo "qb_status unknown"
-sudo -n $D exec qbittorrent curl -s -m 10 http://localhost:8080/api/v2/app/preferences 2>/dev/null | python3 -c "import json,sys; print(\"qb_port\", json.load(sys.stdin)[\"listen_port\"])" 2>/dev/null || echo "qb_port unknown"
+echo "vpn_ip $(sudo -n "$D" exec qbittorrent curl -s -m 15 '"$TRACE_URL"' 2>/dev/null | sed -n "s/^ip=//p")"
+echo "fwd_port $(sudo -n "$D" exec gluetun cat /tmp/gluetun/forwarded_port 2>/dev/null)"
+sudo -n "$D" exec qbittorrent curl -s -m 10 http://localhost:8080/api/v2/transfer/info 2>/dev/null | python3 -c "import json,sys; d=json.load(sys.stdin); print(\"qb_status\", d[\"connection_status\"], d[\"dht_nodes\"])" 2>/dev/null || echo "qb_status unknown"
+sudo -n "$D" exec qbittorrent curl -s -m 10 http://localhost:8080/api/v2/app/preferences 2>/dev/null | python3 -c "import json,sys; print(\"qb_port\", json.load(sys.stdin)[\"listen_port\"])" 2>/dev/null || echo "qb_port unknown"
 echo "mirror $(grep -A1 "^md2" /proc/mdstat | grep -o "\[[U_]*\]" | tail -1)"
 echo "ha_vm $(sudo -n /usr/syno/bin/synowebapi --exec api=SYNO.Virtualization.Guest method=list version=1 2>/dev/null | grep -m1 "\"status\"" | tr -d " \",")"
 echo "last_check $(sudo -n grep "vpn-check:" /volume1/docker/update.log | tail -1)"
